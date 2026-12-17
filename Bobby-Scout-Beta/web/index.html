@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Bobby: Scout Workbench</title>
+  <script src="library.js"></script>
+  <link rel="stylesheet" href="styles.css">
+  <script src="sample.js" defer></script>
+  <script src="setpos-radar.js" defer></script>
+  <script src="radar-diagnostics.js" defer></script>
+  <script src="viewer.js" defer></script>
+  <script src="prep-brief.js" defer></script>
+  <script src="first-kill.js" defer></script>
+  <script src="opening-conversion.js" defer></script>
+  <script src="flash-impact.js" defer></script>
+  <script src="opening-loadout.js" defer></script>
+  <script src="paired-evidence.js" defer></script>
+  <script src="trade-replay.js" defer></script>
+  <script src="trade-story.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="top shell">
+    <h1 id="title">Bobby <span>Scout Workbench</span></h1>
+    <span id="parser-status" class="workbench-status" role="status">Offline preview</span>
+    <span id="parser-edition" class="edition-note" data-package-state="offline-html">Offline sample only. For real demos, open Start Bobby Scout.exe from the extracted Bobby Scout ZIP.</span>
+  </header>
+
+  <main class="shell">
+    <section class="panel intake" aria-labelledby="library-heading">
+      <div class="intake-header">
+        <div class="library-heading-group">
+          <h2 id="library-heading">Team Library</h2>
+          <p id="library-summary" hidden></p>
+        </div>
+        <button type="button" class="quiet" id="library-edit" aria-expanded="false" aria-controls="library-source-actions library-settings" hidden>Change selection</button>
+        <div class="library-actions" id="library-source-actions">
+          <button type="button" class="quiet" id="sample-button">Use synthetic sample</button>
+          <label class="file-picker" for="demo-files">
+            <input type="file" id="demo-files" multiple accept=".dem,.zst,.json,.zip" aria-describedby="library-note">
+            <span>Choose local files</span>
+          </label>
+          <label class="file-picker" for="demo-folder" id="folder-picker-label">
+            <input type="file" id="demo-folder" webkitdirectory multiple aria-describedby="folder-session-note">
+            <span>Choose a folder</span>
+          </label>
+          <button type="button" class="quiet" id="folder-picker-button" hidden>Choose a folder</button>
+        </div>
+      </div>
+
+      <div id="library-settings">
+      <section id="remembered-library" class="remembered-library" aria-labelledby="remembered-heading" hidden>
+        <div>
+          <h3 id="remembered-heading">Remembered folder</h3>
+          <p id="remembered-status" class="folder-note" role="status" aria-live="polite"></p>
+          <p id="remembered-error" class="library-alert" role="alert" hidden></p>
+        </div>
+        <div id="remembered-controls" class="library-actions">
+          <button type="button" class="quiet" id="remembered-pick">Choose a folder to remember</button>
+          <button type="button" class="quiet" id="remembered-use" hidden>Show remembered folder</button>
+          <button type="button" class="quiet" id="remembered-refresh">Refresh list</button>
+          <button type="button" class="quiet" id="remembered-disconnect">Forget folder</button>
+        </div>
+      </section>
+
+      <div id="library-selection" class="library-selection" hidden>
+        <div id="selection-meta"></div>
+        <ul id="file-list" class="file-list" aria-label="Selected recording files" hidden></ul>
+      </div>
+      <section id="folder-inventory" class="folder-inventory" aria-labelledby="folder-inventory-heading" hidden>
+        <div class="folder-heading">
+          <div>
+            <h3 id="folder-inventory-heading">Folder inventory</h3>
+            <p id="folder-inventory-status" class="folder-note"></p>
+          </div>
+          <p id="folder-selection-count" class="pill map-pill" role="status">0 of 5 selected</p>
+        </div>
+        <div id="folder-tools" class="folder-tools" hidden>
+          <label for="folder-search">Find a demo <input type="search" id="folder-search" placeholder="Filter by filename" autocomplete="off"></label>
+          <button type="button" class="quiet" id="folder-clear" disabled>Clear selection</button>
+        </div>
+        <ul id="folder-file-list" class="file-list folder-file-list" aria-label="Demo recordings in selected folder"></ul>
+        <p id="folder-empty-filter" class="folder-note" hidden>No recordings match this filter.</p>
+        <button type="button" class="quiet" id="folder-more" hidden>Show more recordings</button>
+        <p id="folder-session-note" class="folder-note"><strong>Choose again when you reopen Bobby.</strong> Folder inventory is available only in this session. Listing only checks filenames and file sizes; no recording is read or parsed until you confirm Scout.</p>
+        <p id="folder-remembered-note" class="folder-note" hidden><strong>Remembered on this computer.</strong> Only filenames and metadata are listed on reopen. Select recordings and confirm Scout to read them. Forgetting the folder never deletes demos.</p>
+      </section>
+      <p id="library-alert" class="library-alert" role="alert" hidden></p>
+      <section id="batch-results" class="batch-results" aria-labelledby="batch-status" hidden>
+        <h3 id="batch-status"></h3>
+        <ul id="batch-source-list" aria-label="Recording import results"></ul>
+      </section>
+      <div class="intake-foot">
+        <p id="library-note">Choose local files or a folder to build your selection. In the offline preview, only the synthetic sample runs Scout.</p>
+        <div class="intake-confirmation" id="intake-confirmation">
+        <label class="scope-choice" id="scout-mode-control" for="scout-mode" hidden>Read
+          <select id="scout-mode">
+            <option value="pistols">Pistol rounds</option>
+            <option value="regulation">Regulation rounds</option>
+          </select>
+        </label>
+        <button type="button" class="primary" id="scout-button" aria-describedby="library-note" disabled>Confirm &amp; Scout <span aria-hidden="true">→</span></button>
+        </div>
+      </div>
+      </div>
+    </section>
+
+    <section id="capabilities" class="panel capabilities" aria-labelledby="capabilities-heading">
+      <h2 id="capabilities-heading" class="sr-only">Scout scope</h2>
+      <div class="capabilities-line">
+        <strong id="supported-maps-heading">Dust II pistol sample</strong>
+        <details id="capability-details">
+          <summary>Scope details</summary>
+          <p id="unavailable-capabilities">Out of scope: full-buy and eco rounds, other maps, automatic match reconciliation, and a saved folder library.</p>
+          <p id="parser-detail">Try the synthetic sample here. Real recordings require the local Bobby parser.</p>
+          <p id="pistol-scope">Historical CT setup counts, timestamped utility, and sampled player routes. R1 and R13 count only when the recording verifies them.</p>
+          <p id="projection-capability" hidden></p>
+          <p id="overlay-capability" hidden>Local callout comparison is configured. Overlay labels stay separate from the demo’s own labels.</p>
+          <p>Bobby reports recorded events, not team calls or intent.</p>
+        </details>
+      </div>
+    </section>
+
+    <section id="welcome-panel" class="panel welcome">
+      <div>
+
+        <h2>No scout loaded</h2>
+        <p id="welcome-note">Select the synthetic sample and confirm to open results and replay here, without leaving this page.</p>
+      </div>
+    </section>
+
+    <div id="result-panel" class="workspace" hidden>
+      <header class="panel worksheet-scope">
+        <div class="panel-heading">
+          <h2 id="scout-heading" tabindex="-1">CT pistol openings</h2>
+          <span class="workbench-status" id="source-pill">Synthetic</span>
+        </div>
+
+        <div id="batch-team-controls" class="real-controls batch-team-controls" hidden>
+          <label for="batch-team"><span id="batch-team-label">Recorded team for CT report</span> <select id="batch-team"></select></label>
+          <label for="batch-map"><span id="batch-map-label">Map for CT report</span> <select id="batch-map"></select></label>
+          <label id="regulation-side-control" for="regulation-side" hidden>Historical side <select id="regulation-side">
+            <option value="">Both sides</option><option value="CT">CT</option><option value="T">T</option>
+          </select></label>
+          <label id="regulation-round-control" for="regulation-round" hidden>Source round <select id="regulation-round"></select></label>
+          <label id="regulation-first-kill-control" for="regulation-first-kill" hidden>First kill <select id="regulation-first-kill">
+            <option value="">Any</option><option value="for">For</option><option value="against">Against</option>
+            <option value="unresolved">Unresolved</option>
+          </select></label>
+          <details class="workbench-details" id="regulation-filters" hidden>
+            <summary>More filters <span id="regulation-filter-count" hidden></span></summary>
+            <div class="real-controls">
+              <label for="regulation-economy">Freeze-end loadout <select id="regulation-economy">
+                <option value="">Any loadout</option><option value="full">Rifle-heavy</option>
+                <option value="strict_eco">Minimal kit</option><option value="mixed">Mixed kit</option>
+                <option value="unknown">Unknown loadout</option><option value="not_applicable">Pistol round</option>
+              </select></label>
+            </div>
+          </details>
+          <p id="batch-team-note" class="evidence-note">One map and one exact recorded team name per report. Only the team’s historical CT pistol can count.</p>
+        </div>
+      </header>
+
+      <section class="panel scout-panel" aria-labelledby="finding-heading">
+        <h3 id="finding-heading" class="worksheet-subhead">Findings</h3>
+        <div class="finding" id="finding"></div>
+        <p class="evidence-note" id="evidence-note"></p>
+        <p class="evidence-note" id="opening-conversion-coverage" hidden></p>
+        <details class="workbench-details opening-conversion" id="opening-conversion" name="round-finding" hidden>
+          <summary id="opening-conversion-summary">Opening kill conversion</summary>
+          <div id="opening-conversion-content"></div>
+        </details>
+        <div class="prep-brief-controls" id="prep-brief-controls" hidden>
+          <button type="button" class="quiet" id="copy-prep-brief">Copy Prep Brief</button>
+          <span class="brief-scope">+5 s setup scope</span>
+          <p id="prep-brief-status" class="evidence-note" role="status" aria-live="polite"></p>
+          <div class="prep-brief-fallback" id="prep-brief-fallback" hidden>
+            <label for="prep-brief-text">Prep Brief text</label>
+            <textarea id="prep-brief-text" rows="6" readonly spellcheck="false"></textarea>
+          </div>
+        </div>
+        <div class="setup-utility" id="setup-utility" hidden></div>
+          <details class="workbench-details loadout-setups" id="loadout-setups" hidden>
+            <summary id="loadout-setups-summary">+5 s setups by loadout</summary>
+            <div class="loadout-setups-content">
+              <p id="loadout-setups-gear-coverage" hidden></p>
+              <p id="loadout-setups-coverage" hidden></p>
+              <p id="loadout-setups-finding" hidden></p>
+              <p id="loadout-setups-caveat" hidden></p>
+              <button type="button" class="event-link" id="loadout-setups-example" hidden>Open exact +5 s example</button>
+              <p id="loadout-setups-example-note" hidden></p>
+              <div class="prep-brief-controls loadout-prep-brief-controls" id="loadout-prep-brief-controls" hidden>
+                <button type="button" class="quiet" id="copy-loadout-prep-brief" disabled>Copy loadout brief</button>
+                <p id="loadout-prep-brief-status" role="status"></p>
+                <div class="prep-brief-fallback" id="loadout-prep-brief-fallback" hidden>
+                  <label for="loadout-prep-brief-text">Select and copy this brief</label>
+                  <textarea id="loadout-prep-brief-text" rows="5" readonly spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+                </div>
+              </div>
+            </div>
+          </details>
+
+        <div class="regulation-browser" id="regulation-browser" hidden>
+          <p class="round-context" id="first-kill-coverage" aria-live="polite" hidden></p>
+          <p class="round-context" id="regulation-economy-note"></p>
+          <div class="first-kill-proof" id="regulation-first-kill-proof" hidden>
+            <p class="round-context" id="regulation-first-kill-result"></p>
+            <button type="button" class="event-link" id="regulation-first-kill-jump" hidden>See first opposing kill</button>
+          </div>
+          <details class="workbench-details" id="regulation-coverage">
+            <summary id="regulation-coverage-summary">Round verification</summary>
+            <ul id="regulation-coverage-list"></ul>
+          </details>
+        </div>
+
+        <div class="rounds" id="pistol-rounds">
+          <h3>Pick a round</h3>
+          <div id="round-list" class="round-list" aria-label="Rounds"></div>
+        </div>
+
+        <section id="round-story" class="round-story" aria-labelledby="story-heading" hidden>
+          <h3 id="story-heading">Round story</h3>
+          <dl class="story-list" id="round-story-list"></dl>
+          <p class="story-gaps" id="story-gaps" hidden></p>
+          <details class="workbench-details" id="opening-hit" name="round-finding" hidden>
+            <summary>Teammate hit the opening killer</summary>
+            <div id="opening-hit-content"></div>
+          </details>
+          <details class="workbench-details trade-story" id="trade-story" name="round-finding" hidden>
+            <summary>Trade observed</summary>
+            <div id="trade-story-content"></div>
+          </details>
+          <details class="workbench-details" id="flash-window" name="round-finding" hidden>
+            <summary>Damage during recorded flash window</summary>
+            <div id="flash-window-content"></div>
+          </details>
+        </section>
+        <details class="workbench-details setup-snapshot-details" id="setup-snapshot-details" name="round-finding" hidden>
+          <summary id="setup-snapshot-title">Setup at +10 s</summary>
+          <p class="setup-snapshot-status" id="setup-snapshot-status"></p>
+          <p class="evidence-note" id="setup-snapshot-readout"></p>
+          <p class="evidence-note" id="setup-snapshot-contact" hidden></p>
+          <div id="opening-comparison" hidden></div>
+          <button type="button" class="event-link" id="setup-snapshot-jump" hidden>See +10 s sample</button>
+          <p class="story-proof" id="setup-snapshot-note">Native demo labels at one time, not a hold or a called setup.</p>
+        </details>
+        <details class="workbench-details" id="round-evidence">
+          <summary>Contact and utility details</summary>
+          <p id="pistol-snapshot-status" class="story-proof missing-proof" hidden></p>
+          <div class="contacts" id="contact-panel" hidden>
+            <div id="contact-evidence"></div>
+          </div>
+          <details class="utility workbench-details scoped-evidence" id="utility-panel" name="round-finding">
+            <summary>Utility evidence</summary>
+            <p class="round-summary" id="round-summary"></p>
+            <div id="utility-timing-note" class="evidence-note" hidden></div>
+            <div id="utility-list"></div>
+          </details>
+        </details>
+      </section>
+
+      <section id="replay-panel" class="panel replay-panel" aria-labelledby="replay-heading">
+        <div class="panel-heading">
+          <div>
+
+            <h2 id="replay-heading" tabindex="-1">Round replay</h2>
+          </div>
+          <div class="replay-header-actions">
+            <span class="workbench-status" id="replay-map"></span>
+            <button type="button" class="quiet" id="replay-back-evidence" hidden>Back to evidence</button>
+          </div>
+        </div>
+        <p id="selected-round" class="round-context"></p>
+        <div id="viewer"></div>
+        <details id="route-details" class="workbench-details" hidden>
+          <summary>Player routes and callouts</summary>
+          <div id="route-controls" class="real-controls route-controls" hidden>
+            <label for="route-team">Focus side <select id="route-team"></select></label>
+            <label for="route-player">Focus player <select id="route-player"></select></label>
+            <p id="route-note" class="evidence-note"></p>
+          </div>
+          <details id="route-segments" class="route-segments" hidden>
+            <summary id="route-segments-title">Recorded route segments</summary>
+            <ol id="route-segments-list"></ol>
+            <div id="route-segment-proof"></div>
+          </details>
+        </details>
+        <p class="replay-foot" id="replay-foot">Schematic view from synthetic snapshots. Not a recorded demo or a claim about a real team.</p>
+        <p class="replay-foot radar-diagnostic" id="radar-diagnostic" role="status" hidden></p>
+      </section>
+    </div>
+    <p id="status" class="sr-only" role="status" aria-live="polite"></p>
+    <noscript><p class="panel noscript">Enable JavaScript to run the local preview.</p></noscript>
+  </main>
+
+  <footer class="shell footer">
+    <span>CS2.AI / EVIDENCE WORKBENCH</span>
+    <span>Local prototype · No external uploads</span>
+  </footer>
+</body>
+</html>
